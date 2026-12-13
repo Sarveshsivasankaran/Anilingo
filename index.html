@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#141519"><title>Anilingo</title><link rel="icon" href="assets/icon.svg"><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="styles.css"><script src="lessons.js" defer></script><script src="app.js" defer></script></head>
+<body><div class="shell">
+<section id="login" class="login" aria-labelledby="welcome">
+<div class="hero"><div class="hero-top"><strong class="brand"><img src="assets/icon.svg" alt="">Anilingo</strong><span class="pill" lang="ja">日本語</span></div></div>
+<div class="intro"><h1 id="welcome">Learn Japanese<br>with anime.</h1><p>Watch a scene. Tap a word to see what it means.</p>
+<form id="login-form"><label for="nickname">Nickname</label><input id="nickname" name="nickname" placeholder="Your name" autocomplete="nickname" maxlength="28" required><button class="primary">Continue <span aria-hidden="true">→</span></button></form>
+<button class="guest" id="guest" type="button">Continue as guest</button><small>Saved words stay on this device.</small></div>
+</section>
+<section id="home" class="home" hidden aria-label="Anilingo reels">
+<header class="bar"><strong class="brand"><img src="assets/icon.svg" alt="">Anilingo</strong><button id="profile" class="icon" type="button" aria-label="Switch profile"></button></header>
+<div class="heading"><h1>Reels</h1><span id="counter" class="pill"></span></div>
+<div id="feed" class="feed" tabindex="0" aria-label="Vertical reel feed"></div>
+<nav class="bar bottom" aria-label="Reel navigation"><button id="prev" type="button">↑ Previous</button><button id="saved-open" type="button"><span>Saved</span><span id="saved-count" class="count"></span></button><button id="next" type="button">Next ↓</button></nav>
+</section>
+</div>
+<dialog id="word" aria-labelledby="term"><form method="dialog"><button class="icon close" aria-label="Close word details">×</button></form><h2 lang="ja" id="term"></h2><p id="reading"></p><strong id="meaning"></strong><p id="note"></p><button class="primary" type="button" id="word-save">Save word</button></dialog>
+<dialog id="saved" aria-labelledby="saved-title"><form method="dialog"><button class="icon close" aria-label="Close saved words">×</button></form><h2 id="saved-title">Saved words</h2><p id="saved-empty">Tap a Japanese word in a reel to save it here.</p><ul id="saved-list"></ul></dialog>
+</body></html>
