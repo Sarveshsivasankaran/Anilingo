@@ -1,7 +1,7 @@
 """Rebuild the CC BY 4.0 KOSYS! excerpt with its original Japanese audio."""
 import hashlib
-from pathlib import Path
 import subprocess
+from pathlib import Path
 from tempfile import TemporaryDirectory
 from urllib.request import Request, urlopen
 
@@ -17,8 +17,10 @@ def main():
     assets.mkdir(exist_ok=True)
     with TemporaryDirectory() as tmp:
         source = Path(tmp) / "source.webm"
+        if not URL.startswith("https://"):
+            raise ValueError("Source URL must use HTTPS.")
         req = Request(URL, headers={"User-Agent":"Anilingo-Demo-Media/1.0 (licensed Wikimedia asset fetcher)"})
-        with urlopen(req, timeout=120) as response:
+        with urlopen(req, timeout=120) as response:  # nosec B310
             payload = response.read(110 * 1024 * 1024)
         if hashlib.sha256(payload).hexdigest() != SHA256:
             raise ValueError("The source does not match the reviewed edition.")

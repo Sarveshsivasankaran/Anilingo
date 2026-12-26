@@ -1,19 +1,219 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#141519"><title>Anilingo</title><link rel="icon" href="assets/icon.svg"><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="styles.css"><script src="lessons.js" defer></script><script src="app.js" defer></script></head>
-<body><div class="shell">
-<section id="login" class="login" aria-labelledby="welcome">
-<div class="hero"><div class="hero-top"><strong class="brand"><img src="assets/icon.svg" alt="">Anilingo</strong><span class="pill" lang="ja">日本語</span></div></div>
-<div class="intro"><h1 id="welcome">Learn Japanese<br>with anime.</h1><p>Watch a scene. Tap a word to see what it means.</p>
-<form id="login-form"><label for="nickname">Nickname</label><input id="nickname" name="nickname" placeholder="Your name" autocomplete="nickname" maxlength="28" required><button class="primary">Continue <span aria-hidden="true">→</span></button></form>
-<button class="guest" id="guest" type="button">Continue as guest</button><small>Saved words stay on this device.</small></div>
-</section>
-<section id="home" class="home" hidden aria-label="Anilingo reels">
-<header class="bar"><strong class="brand"><img src="assets/icon.svg" alt="">Anilingo</strong><button id="profile" class="icon" type="button" aria-label="Switch profile"></button></header>
-<div class="heading"><h1>Reels</h1><span id="counter" class="pill"></span></div>
-<div id="feed" class="feed" tabindex="0" aria-label="Vertical reel feed"></div>
-<nav class="bar bottom" aria-label="Reel navigation"><button id="prev" type="button">↑ Previous</button><button id="saved-open" type="button"><span>Saved</span><span id="saved-count" class="count"></span></button><button id="next" type="button">Next ↓</button></nav>
-</section>
-</div>
-<dialog id="word" aria-labelledby="term"><form method="dialog"><button class="icon close" aria-label="Close word details">×</button></form><h2 lang="ja" id="term"></h2><p id="reading"></p><strong id="meaning"></strong><p id="note"></p><button class="primary" type="button" id="word-save">Save word</button></dialog>
-<dialog id="saved" aria-labelledby="saved-title"><form method="dialog"><button class="icon close" aria-label="Close saved words">×</button></form><h2 id="saved-title">Saved words</h2><p id="saved-empty">Tap a Japanese word in a reel to save it here.</p><ul id="saved-list"></ul></dialog>
-</body></html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#101113">
+  <title>Anilingo · Japanese through anime</title>
+  <link rel="icon" href="assets/icon.svg">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="stylesheet" href="styles.css">
+  <script src="lessons.js" defer></script>
+  <script src="assets/hls.light.min.js" defer></script>
+  <script src="player.js" defer></script>
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <svg class="icons" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="bookmark" viewBox="0 0 24 24"><path d="M5 5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16l-7-4.5L5 21Z"/></symbol>
+    <symbol id="film" viewBox="0 0 24 24"><path d="M3 9h18v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2zM3 9 2 5l18-3 1 4zM8 4l2 4m4-5 2 4"/></symbol>
+    <symbol id="chevron" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+    <symbol id="arrow" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></symbol>
+    <symbol id="again" viewBox="0 0 24 24"><path d="M3 10a9 9 0 1 1 1.7 7M3 4v6h6"/></symbol>
+    <symbol id="triangle" viewBox="0 0 24 24"><path fill="currentColor" d="M7 4v16l13-8Z"/></symbol>
+    <symbol id="pause-icon" viewBox="0 0 24 24"><path stroke-width="4.2" d="M8 5.5v13m8-13v13"/></symbol>
+    <symbol id="volume" viewBox="0 0 24 24"><path d="M3 9h4l5-5v16l-5-5H3zM16 8c2 2 2 6 0 8m3-11c4 4 4 10 0 14"/></symbol>
+    <symbol id="muted" viewBox="0 0 24 24"><path d="M3 9h4l5-5v16l-5-5H3zM16 9l6 6m0-6-6 6"/></symbol>
+    <symbol id="eye" viewBox="0 0 24 24"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></symbol>
+    <symbol id="eye-off" viewBox="0 0 24 24"><path d="M3 3l18 18M9 5.5A10 10 0 0 1 12 5c7 0 10 7 10 7a17 17 0 0 1-2.5 3.5M16 18a10 10 0 0 1-4 1C5 19 2 12 2 12s1-2.7 4-5M10 10a3 3 0 0 0 4 4"/></symbol>
+    <symbol id="tap" viewBox="0 0 24 24"><path d="M8 10a5 5 0 1 1 8-1M10 16V7a1.5 1.5 0 1 1 3 0v5l5 1a3 3 0 0 1 2 3l-1 5H9l-5-6a1.6 1.6 0 0 1 2-2z"/></symbol>
+    <symbol id="list" viewBox="0 0 24 24"><path d="M4 6h.01M4 12h.01M4 18h.01M9 6h11M9 12h11M9 18h11"/></symbol>
+    <symbol id="cross" viewBox="0 0 24 24"><path d="M6 6l12 12M6 18 18 6"/></symbol>
+    <symbol id="out" viewBox="0 0 24 24"><path d="M6 18 18 6M6 6h12v12"/></symbol>
+  </svg>
+  <div class="shell">
+    <section id="login" class="login" aria-labelledby="welcome">
+      <div class="hero">
+        <strong class="brand"><img src="assets/icon.svg" alt="">Anilingo</strong>
+        <div class="hero-caption" lang="ja">聴いて、覚える。</div>
+      </div>
+      <div class="intro">
+        <h1 id="welcome">Learn Japanese<br>with <em>anime.</em></h1>
+        <p>Listen to one line at a time. Tap the Japanese words to see what they mean.</p>
+        <button class="primary" id="guest" type="button">Continue as guest<svg aria-hidden="true"><use href="#arrow"/></svg></button>
+        <div class="divider">Or sign in to sync your words</div>
+        <form id="otp-request-form" novalidate>
+          <label for="phone">Mobile number</label>
+          <div class="phone-row">
+            <select id="region" name="region" aria-label="Country code">
+              <option value="IN">IN +91</option>
+              <option value="US">US +1</option>
+              <option value="JP">JP +81</option>
+              <option value="GB">UK +44</option>
+              <option value="SG">SG +65</option>
+              <option value="AU">AU +61</option>
+            </select>
+            <input id="phone" name="phone" type="tel" inputmode="tel" autocomplete="tel-national" placeholder="98765 43210 or +91…" maxlength="24" required>
+          </div>
+          <label for="display-name">Display name (optional)</label>
+          <input id="display-name" name="displayName" placeholder="Your name" autocomplete="name" maxlength="28">
+          <button id="otp-send" class="secondary" type="submit">
+            <span>Send code by SMS</span>
+            <span aria-hidden="true">→</span>
+          </button>
+        </form>
+
+        <form id="otp-verify-form" hidden novalidate>
+          <div class="otp-banner">
+            <span>Code sent to <strong id="otp-masked-phone"></strong></span>
+            <button id="otp-change" class="link-btn" type="button">Change</button>
+          </div>
+          <div id="sandbox-sms" class="sandbox-sms" hidden role="status">
+            <div>
+              <small>DEV SMS SANDBOX</small>
+              <p>Anilingo code: <strong id="sandbox-code"></strong></p>
+            </div>
+            <button id="sandbox-fill" type="button">Fill</button>
+          </div>
+          <label for="otp-code">6-digit SMS code</label>
+          <input id="otp-code" name="code" type="text" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" placeholder="000000" required>
+          <button id="otp-verify" class="secondary" type="submit">
+            <span>Verify and start listening</span>
+            <span aria-hidden="true">→</span>
+          </button>
+          <div class="otp-actions">
+            <button id="otp-resend" class="ghost-btn" type="button">Resend SMS</button>
+          </div>
+        </form>
+
+        <p id="login-status" class="status-msg" role="status" aria-live="polite" hidden></p>
+        <small id="login-hint">Guest progress stays on this device.</small>
+      </div>
+    </section>
+
+    <main id="home" class="home" hidden role="region" aria-label="Anilingo reels">
+      <header class="bar">
+        <div class="wrap bar-content">
+          <strong class="brand"><img src="assets/icon.svg" alt="">Anilingo</strong>
+          <div class="actions">
+            <button id="saved-open" class="pill" aria-label="Saved words">
+              <svg aria-hidden="true"><use href="#bookmark"/></svg>Saved<span id="saved-count"></span>
+            </button>
+            <button id="profile" class="avatar" aria-label="Account profile"></button>
+          </div>
+        </div>
+      </header>
+
+      <div class="wrap workspace">
+        <article id="study" aria-label="Listening practice" tabindex="-1">
+          <div class="picker-row">
+            <div class="select-box">
+              <svg aria-hidden="true"><use href="#film"/></svg>
+              <span id="selection"></span>
+              <svg aria-hidden="true"><use href="#chevron"/></svg>
+              <select id="series" aria-label="Choose a series">
+                <option value="all">All lines</option>
+                <option value="anime">All anime</option>
+                <optgroup id="shows" label="Anime series"></optgroup>
+                <optgroup label="On this device">
+                  <option value="offline">All offline lines</option>
+                  <option value="open">KOSYS!</option>
+                  <option value="practice">Practice dubs</option>
+                </optgroup>
+                <optgroup id="readings" label="Reading only"></optgroup>
+              </select>
+            </div>
+            <div class="steps">
+              <span id="counter"></span>
+              <button id="prev" class="circle" aria-label="Previous line" title="Previous line (↑)"><svg aria-hidden="true" class="up"><use href="#arrow"/></svg></button>
+              <button id="next" class="circle" aria-label="Next line" title="Next line (↓)"><svg aria-hidden="true" class="down"><use href="#arrow"/></svg></button>
+            </div>
+          </div>
+
+          <div class="reading-mode" id="reading-mode" hidden>
+            <span>Text review</span>
+            <button class="pill" id="find-scene">Watch series</button>
+          </div>
+          <div class="stage">
+            <div id="media" aria-label="Tap the scene to play or pause"></div>
+            <div id="unavailable" hidden>
+              <svg aria-hidden="true"><use href="#film"/></svg>
+              <strong id="failure" role="status"></strong>
+              <div class="actions">
+                <button id="retry" class="pill"><svg aria-hidden="true"><use href="#again"/></svg>Retry</button>
+                <button id="offline-lines" class="pill accent">Offline lines</button>
+              </div>
+            </div>
+          </div>
+          <div class="timeline" aria-hidden="true"><div id="progress"></div></div>
+          <div class="transport">
+            <div class="controls">
+              <button id="play" class="circle accent" aria-label="Play line"><svg aria-hidden="true"><use href="#triangle"/></svg></button>
+              <button id="replay" class="circle" aria-label="Replay from start" title="Replay from start (R)"><svg aria-hidden="true"><use href="#again"/></svg></button>
+              <button id="sound" class="circle" aria-label="Mute sound" title="Mute sound"><svg aria-hidden="true"><use href="#volume"/></svg></button>
+              <button id="speed" aria-label="Slow playback" aria-pressed="false" title="Slow playback">1×</button>
+            </div>
+            <div class="playback-info">
+              <span id="playback-state" role="status"></span><span id="duration"></span>
+            </div>
+          </div>
+          <div class="transcript">
+            <div class="context" aria-live="polite" aria-atomic="true">
+              <h1 id="collection"></h1><span id="scene"></span>
+            </div>
+            <div id="tokens" lang="ja"></div>
+            <p id="romaji" lang="ja-Latn"></p>
+            <p id="translation"></p>
+            <div class="study-options">
+              <div class="toggles">
+                <button class="aid" aria-controls="romaji" aria-pressed="true"><svg aria-hidden="true"><use href="#eye"/></svg>Romaji</button>
+                <button class="aid" aria-controls="translation" aria-pressed="true" title="Show or hide the translation below the scene"><svg aria-hidden="true"><use href="#eye"/></svg>English</button>
+              </div>
+              <span class="tap-hint"><svg aria-hidden="true"><use href="#tap"/></svg>Tap a word to study</span>
+              <button id="browse" class="pill" aria-haspopup="dialog"><svg aria-hidden="true"><use href="#list"/></svg>Browse</button>
+            </div>
+            <div class="credit">
+              <span id="audio-label"></span>
+              <a id="source" target="_blank" rel="noopener noreferrer"><span></span><svg aria-hidden="true"><use href="#out"/></svg></a>
+            </div>
+          </div>
+        </article>
+        <aside id="sidebar" aria-label="Browse scenes">
+          <div id="library">
+            <div class="library-title"><h2 id="list-title">Line library</h2><span id="total"></span></div>
+            <ul id="line-list" aria-labelledby="list-title"></ul>
+          </div>
+        </aside>
+      </div>
+    </main>
+  </div>
+
+  <dialog id="library-dialog" aria-labelledby="list-title">
+    <button class="circle close" aria-label="Close library"><svg aria-hidden="true"><use href="#cross"/></svg></button>
+  </dialog>
+
+  <dialog id="word" aria-labelledby="term">
+    <button class="circle close" aria-label="Close word details"><svg aria-hidden="true"><use href="#cross"/></svg></button>
+    <h2 lang="ja" id="term"></h2>
+    <p id="reading"></p>
+    <strong id="meaning"></strong>
+    <p id="note"></p>
+    <button class="primary" id="word-save"></button>
+  </dialog>
+
+  <dialog id="saved" aria-labelledby="saved-title">
+    <button class="circle close" aria-label="Close saved words"><svg aria-hidden="true"><use href="#cross"/></svg></button>
+    <h2 id="saved-title">Saved words</h2>
+    <p id="saved-empty">Tap an underlined word beneath a scene, then choose Save word to review it here.</p>
+    <ul id="saved-list"></ul>
+  </dialog>
+
+  <dialog id="account" aria-labelledby="account-title">
+    <button class="circle close" aria-label="Close account"><svg aria-hidden="true"><use href="#cross"/></svg></button>
+    <h2 id="account-title">Account</h2>
+    <p id="account-meta" role="status"></p>
+    <a href="credits.html" target="_blank" rel="noopener noreferrer">Clip credits <svg aria-hidden="true"><use href="#out"/></svg></a>
+    <button id="account-switch" class="primary"></button>
+  </dialog>
+</body>
+</html>

@@ -1,10 +1,10 @@
 """Fetch the approved Creative Commons films and reproduce the practice reels."""
 import hashlib
-from pathlib import Path
 import subprocess
+import wave
+from pathlib import Path
 from tempfile import TemporaryDirectory
 from urllib.request import Request, urlopen
-import wave
 
 import numpy as np
 import pyopenjtalk
@@ -43,8 +43,10 @@ def main():
     with TemporaryDirectory() as tmp:
         for url, expected, clips in FILMS:
             video = Path(tmp) / "source.webm"
+            if not url.startswith("https://"):
+                raise ValueError("Source URL must use HTTPS.")
             request = Request(url, headers={"User-Agent": "Anilingo-Demo-Media/1.0 (licensed Wikimedia asset fetcher)"})
-            with urlopen(request, timeout=60) as response:
+            with urlopen(request, timeout=60) as response:  # nosec B310
                 content = response.read(48 * 1024 * 1024)
             if hashlib.sha256(content).hexdigest() != expected:
                 raise ValueError("The source no longer matches the reviewed film; no reels generated.")
