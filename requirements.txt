@@ -3,5 +3,5 @@ uvicorn>=0.30.0
 phonenumbers>=8.13.0
 python-dotenv>=1.0.0
 requests>=2.33.0
-boto3>=1.35.0
+boto3>=1.45.7
 av>=14.0.0
