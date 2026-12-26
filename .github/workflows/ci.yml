@@ -14,15 +14,15 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Set up Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v7
         with:
-          node-version: "22"
+          node-version: "24"
 
       - name: Set up Python
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@v7
         with:
           python-version: "3.12"
 
@@ -39,7 +39,7 @@ jobs:
       - name: Run FastAPI auth and security tests
         run: python tools/test_auth.py
 
-      - name: Lint and security scan
+      - name: Lint and static security scan
         run: |
           python -m ruff check server.py tools/
           python -m bandit -r server.py tools/ -ll -ii

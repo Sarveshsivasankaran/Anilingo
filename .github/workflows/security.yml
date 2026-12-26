@@ -1,0 +1,46 @@
+name: Security
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  schedule:
+    - cron: "0 6 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Set up Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+
+      - name: Install security scanners
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install bandit pip-audit
+
+      - name: Run Bandit SAST scan
+        run: python -m bandit -r server.py tools/ -ll -ii
+
+      - name: Audit Python dependencies
+        run: python -m pip_audit -r requirements.txt
+
+      - name: Check for forbidden tracked files
+        run: |
+          set -euo pipefail
+          BAD=$(git ls-files | grep -E '(^\.env$|\.app_secret$|\.pem$|\.key$|\.keystore$|\.jks$|^data/|^dist/|^android/build/)' || true)
+          if [ -n "$BAD" ]; then
+            echo "Forbidden tracked files detected:"
+            echo "$BAD"
+            exit 1
+          fi

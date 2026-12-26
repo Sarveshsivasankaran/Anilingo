@@ -1,0 +1,64 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: "24"
+
+      - name: Set up Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+
+      - name: Run verification suite
+        run: |
+          node tools/test_lessons.js
+          node tools/test_player.js
+          python -m pip install --upgrade pip
+          python -m pip install -r requirements.txt httpx ruff bandit
+          python tools/test_auth.py
+          python -m ruff check server.py tools/
+          python -m bandit -r server.py tools/ -ll -ii
+
+      - name: Package web PWA bundle and checksum
+        env:
+          REF_NAME: ${{ github.ref_name }}
+        run: |
+          set -euo pipefail
+          SAFE_TAG="${REF_NAME//[^a-zA-Z0-9._-]/_}"
+          mkdir -p release-dist/anilingo
+          cp index.html styles.css app.js player.js lessons.js credits.html credits.js sw.js manifest.webmanifest server.py requirements.txt .env.example LICENSE README.md SECURITY.md CONTRIBUTING.md release-dist/anilingo/
+          cp -r assets release-dist/anilingo/assets
+          (cd release-dist && zip -r "anilingo-web-${SAFE_TAG}.zip" anilingo)
+          (cd release-dist && sha256sum "anilingo-web-${SAFE_TAG}.zip" > "anilingo-web-${SAFE_TAG}.zip.sha256")
+          echo "ARCHIVE=release-dist/anilingo-web-${SAFE_TAG}.zip" >> "$GITHUB_ENV"
+          echo "CHECKSUM=release-dist/anilingo-web-${SAFE_TAG}.zip.sha256" >> "$GITHUB_ENV"
+
+      - name: Upload bundle to GitHub Release
+        if: startsWith(github.ref, 'refs/tags/v')
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          set -euo pipefail
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" "$ARCHIVE" "$CHECKSUM" --clobber
+          else
+            gh release create "$TAG" "$ARCHIVE" "$CHECKSUM" --title "Anilingo $TAG" --generate-notes
+          fi

@@ -1,6 +1,6 @@
 'use strict';
 
-const CACHE = 'anilingo-v9-1.0.0';
+const CACHE = 'anilingo-v10-1.0.0';
 const FILES = [
   './',
   'index.html',
@@ -12,6 +12,7 @@ const FILES = [
   'credits.html',
   'credits.js',
   'assets/icon.svg',
+  'assets/solo-p-leveller-logo.svg',
   'assets/hls.light.min.js',
   'assets/hls.LICENSE.txt',
   'assets/listening.webp',

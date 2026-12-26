@@ -21,6 +21,7 @@ reviews:
     - "!assets/*.webp"
     - "!assets/*.png"
     - "!assets/hls.light.min.js"
+    - "!docs/screenshots/**"
     - "!tools/legacy_words.json"
   path_instructions:
     - path: "server.py"

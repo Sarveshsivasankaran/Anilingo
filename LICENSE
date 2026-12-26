@@ -1,6 +1,6 @@
 MIT License
 
-Copyright (c) 2026 Sarveshsivasankaran and Anilingo contributors
+Copyright (c) 2026 Solo-P-Leveller
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal
@@ -22,7 +22,8 @@ SOFTWARE.
 
 ---
 
-Note on third-party software and media assets:
+Note on developer branding and third-party assets:
+- Developed and maintained by **Solo-P-Leveller** (`assets/solo-p-leveller-logo.svg`).
 - `assets/hls.light.min.js` (hls.js 1.7.5) is licensed under the Apache License
   2.0; see `assets/hls.LICENSE.txt`.
 - Bundled Creative Commons excerpts (`assets/*.mp4`, `assets/*.webp`) retain

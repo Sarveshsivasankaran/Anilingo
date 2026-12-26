@@ -1,0 +1,59 @@
+name: Browser E2E
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "index.html"
+      - "styles.css"
+      - "app.js"
+      - "player.js"
+      - "lessons.js"
+      - "credits.html"
+      - "credits.js"
+      - "sw.js"
+      - "assets/**"
+      - "server.py"
+      - "tools/smoke_test.py"
+      - "tools/player_checks.py"
+      - ".github/workflows/browser-e2e.yml"
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  playwright:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Set up Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+
+      - name: Install dependencies and Chromium
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r requirements.txt playwright httpx
+          python -m playwright install --with-deps chromium
+
+      - name: Run Playwright smoke tests
+        env:
+          ANILINGO_SHOTS_DIR: ${{ runner.temp }}/anilingo-shots
+        run: |
+          CHROME=$(python -c "from playwright.sync_api import sync_playwright; p = sync_playwright().start(); print(p.chromium.executable_path); p.stop()")
+          CHROMIUM_PATH="$CHROME" python tools/smoke_test.py
+
+      - name: Upload screenshots on failure
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: playwright-failure-shots
+          path: ${{ runner.temp }}/anilingo-shots
+          if-no-files-found: ignore

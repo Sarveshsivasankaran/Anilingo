@@ -1,5 +1,9 @@
 # Security Policy
 
+![Solo-P-Leveller](assets/solo-p-leveller-logo.svg)
+
+Maintained by **Solo-P-Leveller**.
+
 ## Supported Versions
 
 | Version | Supported |
