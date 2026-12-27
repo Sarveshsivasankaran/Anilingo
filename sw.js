@@ -67,14 +67,14 @@ self.addEventListener('fetch', (event) => {
       if (!m || (!m[1] && !m[2])) {
         return new Response(null, { status: 416 });
       }
-      const buf = await cached.arrayBuffer();
-      const len = buf.byteLength;
+      const blob = await cached.blob();
+      const len = blob.size;
       const first = m[1] ? Number(m[1]) : Math.max(0, len - Number(m[2]));
       const last = m[1] && m[2] ? Math.min(Number(m[2]), len - 1) : len - 1;
       if (!Number.isSafeInteger(first) || !Number.isSafeInteger(last) || first < 0 || first >= len || first > last) {
         return new Response(null, { status: 416, headers: { 'Content-Range': `bytes */${len}` } });
       }
-      return new Response(buf.slice(first, last + 1), {
+      return new Response(blob.slice(first, last + 1), {
         status: 206,
         headers: {
           'Accept-Ranges': 'bytes',
