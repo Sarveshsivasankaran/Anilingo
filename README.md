@@ -151,7 +151,7 @@ For release builds, supply your own keystore via `ANILINGO_KEYSTORE`, `ANILINGO_
 ├── assets/                       # App icon, Solo-P-Leveller logo, hls.js, CC-licensed media
 ├── docs/screenshots/             # Desktop and mobile app screenshots
 ├── tools/                        # Tests, media rebuild scripts, and APK builder
-├── .coderabbit.yaml              # CodeRabbit automated PR review configuration
+├── .coderabbit/instructions/     # CodeRabbit V3 stack-specific review guidance
 └── .github/
     ├── dependabot.yml            # Weekly pip & GitHub Actions dependency updates
     ├── pull_request_template.md  # PR checklist template
@@ -159,6 +159,7 @@ For release builds, supply your own keystore via `ANILINGO_KEYSTORE`, `ANILINGO_
         ├── ci.yml                # Unit tests, auth/security tests, ruff, bandit
         ├── browser-e2e.yml       # Playwright end-to-end tests under strict CSP
         ├── security.yml          # Scheduled Bandit, pip-audit, and forbidden-file checks
+        ├── coderabbit-audit.yml  # Daily 09:00 IST scheduled audit & tracking issue
         └── release.yml           # Tag-triggered verification & web bundle release asset
 ```
 
@@ -171,9 +172,10 @@ Anilingo automates verification, security checks, releases, and code reviews:
 | [`.github/workflows/ci.yml`](.github/workflows/ci.yml) | Push / PR to `main` | Runs `test_lessons.js`, `test_player.js`, `test_auth.py`, `ruff`, and `bandit`. |
 | [`.github/workflows/browser-e2e.yml`](.github/workflows/browser-e2e.yml) | App/server changes & PRs | Runs `tools/smoke_test.py` in Chromium under strict CSP; uploads screenshots on failure. |
 | [`.github/workflows/security.yml`](.github/workflows/security.yml) | Push / PR / weekly Mon | Runs Bandit SAST, `pip-audit`, and blocks forbidden tracked files (`.env`, `.app_secret`, keys, `data/`, `dist/`). |
+| [`.github/workflows/coderabbit-audit.yml`](.github/workflows/coderabbit-audit.yml) | Daily 09:00 `Asia/Kolkata` / manual | Runs all checks, V3 instruction validation, secret hygiene scan, and open-PR summary; opens or updates one `automated-audit` issue on failure. |
 | [`.github/workflows/release.yml`](.github/workflows/release.yml) | Push of `v*` tag / manual | Re-runs tests, packages `anilingo-web-<tag>.zip` + `.sha256`, and attaches them to the GitHub Release. |
 | [`.github/dependabot.yml`](.github/dependabot.yml) | Weekly | Opens dependency update PRs for `pip` and `github-actions`. |
-| [`.coderabbit.yaml`](.coderabbit.yaml) | Every PR | Assertive CodeRabbit reviews with `gitleaks`, `trufflehog`, `semgrep`, `ruff`, `actionlint`, and path-specific security/playback rules. |
+| CodeRabbit Cloud V3 + [`.coderabbit/instructions/`](.coderabbit/instructions/) | Every PR | Assertive CodeRabbit V3 hosted policy (`gitleaks`, `trufflehog`, `semgrep`, `ruff`, `actionlint`) paired with stack-specific Markdown guidance. |
 
 ## Verification & tests
 

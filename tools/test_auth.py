@@ -88,6 +88,7 @@ def run_tests() -> None:
             "/server.py",
             "/.env.example",
             "/.coderabbit.yaml",
+            "/.coderabbit/instructions/python.md",
             "/assets/..%2Fserver.py",
             "/assets/..%2F.env",
             "/assets/../data/.app_secret",

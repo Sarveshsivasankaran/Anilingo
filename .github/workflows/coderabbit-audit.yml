@@ -1,0 +1,164 @@
+name: Scheduled Audit
+
+on:
+  schedule:
+    # Daily at 09:00 Asia/Kolkata (UTC+05:30)
+    - cron: "30 3 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+  pull-requests: read
+
+concurrency:
+  group: coderabbit-audit
+  cancel-in-progress: false
+
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: "24"
+
+      - name: Set up Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+
+      - name: Install Python tools
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r requirements.txt httpx ruff bandit pip-audit pyyaml
+
+      - name: Run repository audit checks
+        id: checks
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set +e
+          REPORT="${RUNNER_TEMP}/audit-report.md"
+          FAILED=0
+
+          echo "## Anilingo Scheduled Audit ($(date -u '+%Y-%m-%d %H:%M UTC'))" > "$REPORT"
+          echo "" >> "$REPORT"
+
+          run_check() {
+            local label="$1"
+            shift
+            local log="${RUNNER_TEMP}/step.log"
+            if "$@" > "$log" 2>&1; then
+              echo "- [x] **$label** — PASS" >> "$REPORT"
+            else
+              FAILED=1
+              echo "- [ ] **$label** — FAIL" >> "$REPORT"
+              {
+                echo ""
+                echo "<details><summary>$label output</summary>"
+                echo ""
+                echo '```text'
+                tail -n 60 "$log"
+                echo '```'
+                echo "</details>"
+              } >> "$REPORT"
+            fi
+          }
+
+          run_check "JS catalogue tests (test_lessons.js)" node tools/test_lessons.js
+          run_check "JS player tests (test_player.js)" node tools/test_player.js
+          run_check "FastAPI auth & security tests (test_auth.py)" python tools/test_auth.py
+          run_check "Ruff lint" python -m ruff check server.py tools/
+          run_check "Bandit SAST" python -m bandit -r server.py tools/ -ll -ii
+          run_check "Dependency audit (pip-audit)" python -m pip_audit -r requirements.txt
+
+          run_check "CodeRabbit V3 instructions check" python - <<'PY'
+          import glob, pathlib, sys, yaml
+          if pathlib.Path(".coderabbit.yaml").exists() or pathlib.Path(".coderabbit.yml").exists():
+              print("Conflicting V2 .coderabbit.yaml/.yml present alongside hosted V3 policy.")
+              sys.exit(1)
+          files = sorted(glob.glob(".coderabbit/instructions/*.md"))
+          if not files:
+              print("No .coderabbit/instructions/*.md files found.")
+              sys.exit(1)
+          for f in files:
+              text = pathlib.Path(f).read_text(encoding="utf-8")
+              parts = text.split("---", 2)
+              if len(parts) < 3:
+                  print(f"Missing YAML front matter in {f}")
+                  sys.exit(1)
+              meta = yaml.safe_load(parts[1])
+              if not isinstance(meta, dict) or not meta.get("id") or not meta.get("paths"):
+                  print(f"Invalid front matter in {f}: expected id and paths")
+                  sys.exit(1)
+          print(f"Validated {len(files)} instruction files.")
+          PY
+
+          run_check "Secret hygiene & forbidden files" python - <<'PY'
+          import pathlib, re, subprocess, sys
+          tracked = subprocess.check_output(["git", "ls-files"], text=True).splitlines()
+          forbidden = re.compile(r"(^\.env$|\.app_secret$|\.pem$|\.key$|\.keystore$|\.jks$|secrets\.h|service-account|^data/|^dist/|^android/build/)")
+          bad = [p for p in tracked if forbidden.search(p)]
+          if bad:
+              print("Forbidden tracked files:", ", ".join(bad))
+              sys.exit(1)
+          gi = pathlib.Path(".gitignore").read_bytes()
+          if b"\x00" in gi or gi.startswith((b"\xff\xfe", b"\xfe\xff")):
+              print(".gitignore must be UTF-8 without null bytes or UTF-16 BOM.")
+              sys.exit(1)
+          pat = re.compile(r"(AC[0-9a-f]{32}|AKIA[0-9A-Z]{16}|ghp_[0-9A-Za-z]{36}|gho_[0-9A-Za-z]{36}|sk-[0-9A-Za-z]{20}|BEGIN [A-Z ]*PRIVATE KEY|(?:api[_-]?key|auth[_-]?token|password|client_secret)\s*[:=]\s*['\"][^'\"]+['\"])", re.I)
+          skip = {"lessons.js", "assets/hls.light.min.js", "tools/legacy_words.json", ".env.example"}
+          hits = []
+          for p in tracked:
+              if p in skip or (p.startswith(("docs/screenshots/", "assets/")) and p.endswith((".mp4", ".webp", ".png"))):
+                  continue
+              fp = pathlib.Path(p)
+              if not fp.is_file():
+                  continue
+              try:
+                  content = fp.read_text(encoding="utf-8")
+              except UnicodeDecodeError:
+                  continue
+              for idx, line in enumerate(content.splitlines(), 1):
+                  if pat.search(line):
+                      hits.append(f"{p}:{idx}")
+          if hits:
+              print("Potential hardcoded secrets at:", ", ".join(hits))
+              sys.exit(1)
+          print("No forbidden files or hardcoded secret patterns detected.")
+          PY
+
+          echo "" >> "$REPORT"
+          echo "### Open Pull Requests" >> "$REPORT"
+          PRS=$(gh pr list --repo "$GITHUB_REPOSITORY" --state open --base main --json number,title,headRefName --jq '.[] | "- #\(.number) \(.title) (`\(.headRefName)`)"' 2>/dev/null || true)
+          if [ -n "$PRS" ]; then
+            echo "$PRS" >> "$REPORT"
+          else
+            echo "- None" >> "$REPORT"
+          fi
+
+          cat "$REPORT" >> "$GITHUB_STEP_SUMMARY"
+          echo "failed=$FAILED" >> "$GITHUB_OUTPUT"
+          echo "report=$REPORT" >> "$GITHUB_OUTPUT"
+
+      - name: Open or update tracking issue on failure
+        if: steps.checks.outputs.failed == '1'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPORT: ${{ steps.checks.outputs.report }}
+        run: |
+          set -euo pipefail
+          gh label create "automated-audit" --color "d93f0b" --description "Findings from scheduled audit workflow" --force >/dev/null 2>&1 || true
+          EXISTING=$(gh issue list --repo "$GITHUB_REPOSITORY" --label "automated-audit" --state open --json number --jq '.[0].number // empty')
+          if [ -n "$EXISTING" ]; then
+            gh issue comment "$EXISTING" --repo "$GITHUB_REPOSITORY" --body-file "$REPORT"
+          else
+            gh issue create --repo "$GITHUB_REPOSITORY" --title "Scheduled Audit Findings" --label "automated-audit" --body-file "$REPORT"
+          fi
+          exit 1

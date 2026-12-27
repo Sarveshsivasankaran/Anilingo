@@ -28,13 +28,15 @@ Thank you for contributing to **Anilingo**, an open-source project by **Solo-P-L
 
 ## Pull Requests and CodeRabbit
 
-This repository uses [CodeRabbit](https://coderabbit.ai) for automated pull
-request reviews (configured in [`.coderabbit.yaml`](.coderabbit.yaml)) and
-GitHub Actions workflows:
+This repository uses [CodeRabbit](https://coderabbit.ai) Configuration V3 for
+automated pull request reviews (hosted V3 policy + stack-specific rules in
+[`.coderabbit/instructions/`](.coderabbit/instructions/)) and GitHub Actions
+workflows:
 
 - [`ci.yml`](.github/workflows/ci.yml) — JS catalogue/player tests, FastAPI auth/security tests, `ruff`, and `bandit`
 - [`browser-e2e.yml`](.github/workflows/browser-e2e.yml) — Playwright end-to-end suite under strict CSP
 - [`security.yml`](.github/workflows/security.yml) — Bandit SAST, `pip-audit`, and forbidden-file checks
+- [`coderabbit-audit.yml`](.github/workflows/coderabbit-audit.yml) — Daily 09:00 `Asia/Kolkata` audit & tracking issue on failure
 - [`release.yml`](.github/workflows/release.yml) — Tag-triggered verification and web bundle packaging
 
 Before opening a pull request:
