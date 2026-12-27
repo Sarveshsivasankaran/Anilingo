@@ -10,6 +10,7 @@ desktop.ini
 data/
 dist/
 android/build/
+brag-output/
 .freebuff/
 .superpowers/
 .idea/

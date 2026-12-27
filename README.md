@@ -29,6 +29,14 @@ Anilingo is an open-source Japanese listening app for the web (PWA) and Android.
 
 No API key, YouTube embed, or commercial media bundle is required to run Anilingo.
 
+## Launch video
+
+[![Watch the Anilingo v1.0.0 launch video](docs/media/anilingo-launch-poster.jpg)](docs/media/anilingo-launch.mp4)
+
+**[▶ Watch / download `anilingo-launch.mp4`](docs/media/anilingo-launch.mp4)** (`24s` · `1920×1080` · `30fps` · voiceover & D-minor soundtrack)
+
+> Stop rewinding whole episodes to catch one Japanese line. Anilingo plays one line per reel, pauses when you tap any word, and works offline on the web and Android — with zero API keys.
+
 ## Screenshots
 
 ### Desktop
@@ -149,7 +157,9 @@ For release builds, supply your own keystore via `ANILINGO_KEYSTORE`, `ANILINGO_
 ├── server.py                     # FastAPI OTP auth, SQLite sync, security headers, static allowlist
 ├── android/                      # Minimal Java WebView wrapper & loopback HTTP server
 ├── assets/                       # App icon, Solo-P-Leveller logo, hls.js, CC-licensed media
-├── docs/screenshots/             # Desktop and mobile app screenshots
+├── docs/
+│   ├── media/                    # Launch video (MP4) and poster image
+│   └── screenshots/              # Desktop and mobile app screenshots
 ├── tools/                        # Tests, media rebuild scripts, and APK builder
 ├── .coderabbit/instructions/     # CodeRabbit V3 stack-specific review guidance
 └── .github/
@@ -176,6 +186,8 @@ Anilingo automates verification, security checks, releases, and code reviews:
 | [`.github/workflows/release.yml`](.github/workflows/release.yml) | Push of `v*` tag / manual | Re-runs tests, packages `anilingo-web-<tag>.zip` + `.sha256`, and attaches them to the GitHub Release. |
 | [`.github/dependabot.yml`](.github/dependabot.yml) | Weekly | Opens dependency update PRs for `pip` and `github-actions`. |
 | CodeRabbit Cloud V3 + [`.coderabbit/instructions/`](.coderabbit/instructions/) | Every PR | Assertive CodeRabbit V3 hosted policy (`gitleaks`, `trufflehog`, `semgrep`, `ruff`, `actionlint`) paired with stack-specific Markdown guidance. |
+
+`main` is protected by the active **No force push** repository ruleset (`non_fast_forward`, no bypass actors) to keep release history intact. Local `/brag-slim` build outputs stay in gitignored `brag-output/`, while the published launch video lives in `docs/media/`.
 
 ## Verification & tests
 
