@@ -31,9 +31,9 @@ No API key, YouTube embed, or commercial media bundle is required to run Aniling
 
 ## Launch video
 
-[![Watch the Anilingo v1.0.0 launch video](docs/media/anilingo-launch-poster.jpg)](docs/media/anilingo-launch.mp4)
+[![Anilingo v1.0.0 launch preview — click for 1080p MP4 with sound](docs/media/anilingo-launch.gif)](docs/media/anilingo-launch.mp4)
 
-**[▶ Watch / download `anilingo-launch.mp4`](docs/media/anilingo-launch.mp4)** (`24s` · `1920×1080` · `30fps` · voiceover & D-minor soundtrack)
+**[▶ Watch / download with sound (`anilingo-launch.mp4`)](docs/media/anilingo-launch.mp4)** (`24s` · `1920×1080` · `30fps` · voiceover & D-minor soundtrack) · *Autoplaying silent GIF preview above.*
 
 > Stop rewinding whole episodes to catch one Japanese line. Anilingo plays one line per reel, pauses when you tap any word, and works offline on the web and Android — with zero API keys.
 
@@ -158,7 +158,7 @@ For release builds, supply your own keystore via `ANILINGO_KEYSTORE`, `ANILINGO_
 ├── android/                      # Minimal Java WebView wrapper & loopback HTTP server
 ├── assets/                       # App icon, Solo-P-Leveller logo, hls.js, CC-licensed media
 ├── docs/
-│   ├── media/                    # Launch video (MP4) and poster image
+│   ├── media/                    # Launch preview (GIF), video (MP4), and poster image
 │   └── screenshots/              # Desktop and mobile app screenshots
 ├── tools/                        # Tests, media rebuild scripts, and APK builder
 ├── .coderabbit/instructions/     # CodeRabbit V3 stack-specific review guidance
