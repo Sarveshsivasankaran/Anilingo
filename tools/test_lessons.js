@@ -81,6 +81,59 @@ for (const entry of sw.__swFiles) {
   if (entry === './') continue;
   assert.ok(fs.existsSync(path.join(root, entry)), 'sw.js missing cached file ' + entry);
 }
+assert.deepEqual(
+  Array.from(vm.runInContext('LOCAL_REELS', sw)).sort(),
+  [...new Set(lines.filter(line => line.asset).map(line => line.asset))].sort(),
+  'service worker local reels must match the lesson catalogue'
+);
+
+// Exercise cached byte-range responses without loading the full media buffer.
+let fetchHandler;
+const bytes = new Blob(['abcdefgh']);
+const cached = {
+  headers: new Headers({ 'Content-Type': 'video/mp4' }),
+  async blob() { return bytes; },
+};
+const rangeWorker = vm.createContext({
+  self: {
+    location: { origin: 'https://example.test' },
+    addEventListener(type, handler) {
+      if (type === 'fetch') fetchHandler = handler;
+    },
+    skipWaiting() {},
+    clients: { claim() {} },
+  },
+  caches: { async open() { return { async match() { return cached; } }; } },
+  fetch: async () => { throw new Error('cache fixture should satisfy the request'); },
+  URL,
+  Response,
+  Headers,
+});
+vm.runInContext(fs.readFileSync(path.join(root, 'sw.js'), 'utf8'), rangeWorker);
+async function requestRange(value) {
+  let responsePromise;
+  const headers = new Headers(value ? { Range: value } : {});
+  fetchHandler({
+    request: { method: 'GET', url: 'https://example.test/assets/clip.mp4', headers },
+    respondWith(response) { responsePromise = response; },
+  });
+  return responsePromise;
+}
+void (async () => {
+  const partial = await requestRange('bytes=2-5');
+  assert.equal(partial.status, 206);
+  assert.equal(await partial.text(), 'cdef');
+  assert.equal(partial.headers.get('Content-Range'), 'bytes 2-5/8');
+  assert.equal(partial.headers.get('Content-Length'), '4');
+  const suffix = await requestRange('bytes=-2');
+  assert.equal(await suffix.text(), 'gh');
+  const unsatisfiable = await requestRange('bytes=8-9');
+  assert.equal(unsatisfiable.status, 416);
+  assert.equal(unsatisfiable.headers.get('Content-Range'), 'bytes */8');
+})().catch(error => {
+  console.error(error);
+  process.exitCode = 1;
+});
 assert.equal(new Set(lines.filter(line => line.asset).map(line => line.asset)).size, 9);
 const lookup = vm.runInContext('buildGlossary()', context);
 // Independent snapshot of the pre-reels catalogue. The old keys counted
