@@ -1,6 +1,6 @@
 fastapi>=0.115.0
 uvicorn>=0.30.0
-phonenumbers>=8.13.0
+phonenumbers>=9.0.46
 python-dotenv>=1.0.0
 requests>=2.33.0
 boto3>=1.45.7
