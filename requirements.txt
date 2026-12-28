@@ -4,4 +4,4 @@ phonenumbers>=8.13.0
 python-dotenv>=1.0.0
 requests>=2.33.0
 boto3>=1.45.7
-av>=14.0.0
+av>=19.1.0
